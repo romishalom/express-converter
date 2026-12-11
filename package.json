@@ -1,0 +1,19 @@
+{
+  "name": "express-converter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "docx": "^9.16.2",
+    "jszip": "^3.10.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0",
+    "vite-plugin-static-copy": "^2.1.1"
+  }
+}
