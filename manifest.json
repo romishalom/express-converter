@@ -2,12 +2,19 @@
   "manifest_version": 3,
   "name": "Express Converter",
   "version": "1.0.0",
-  "description": "Convert recent downloads and local files between formats.",
+  "description": "Convert files locally in a persistent side panel.",
   "permissions": [
-    "downloads"
+    "downloads",
+    "sidePanel",
+    "storage"
   ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
   "action": {
-    "default_popup": "popup.html",
-    "default_title": "Express Converter"
+    "default_title": "Open Express Converter"
   }
 }

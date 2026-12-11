@@ -8,7 +8,7 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        popup: "popup.html"
+        sidepanel: "sidepanel.html"
       }
     }
   },
@@ -17,6 +17,7 @@ export default defineConfig({
       targets: [
         { src: "manifest.json", dest: "." },
         { src: "style.css", dest: "." },
+        { src: "background.js", dest: "." },
         {
           src: "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
           dest: "."
