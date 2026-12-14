@@ -1,0 +1,72 @@
+name: Build and Release Chrome Extension
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build extension
+        run: npm run build
+
+      - name: Create ZIP archive
+        run: |
+          cd dist
+          zip -r ../express-converter.zip .
+
+      - name: Pack signed CRX
+        env:
+          EXTENSION_PRIVATE_KEY: ${{ secrets.EXTENSION_PRIVATE_KEY }}
+        run: |
+          if [ -z "$EXTENSION_PRIVATE_KEY" ]; then
+            echo "EXTENSION_PRIVATE_KEY secret not set; generating a temporary key."
+            openssl genrsa -out key.pem 2048
+          else
+            printf "%s\n" "$EXTENSION_PRIVATE_KEY" > key.pem
+          fi
+          npx --yes crx3 dist -p key.pem -o express-converter.crx
+          rm -f key.pem
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=${{ github.event.inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: Express Converter ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            express-converter.crx
+            express-converter.zip
