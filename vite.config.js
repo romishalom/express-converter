@@ -18,6 +18,7 @@ export default defineConfig({
         { src: "manifest.json", dest: "." },
         { src: "style.css", dest: "." },
         { src: "background.js", dest: "." },
+        { src: "icons/*", dest: "icons" },
         {
           src: "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
           dest: "."
